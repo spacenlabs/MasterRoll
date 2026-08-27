@@ -13,6 +13,7 @@ type Tab = 'overview' | 'listings' | 'orders' | 'support';
 const VendorDashboardPage: React.FC = () => {
   const { navigate } = useNavigation();
   const [activeTab, setActiveTab] = useState<Tab>('overview');
+  const [orderFilter, setOrderFilter] = useState('all');
   
   // Chat State
   const [chatMessages, setChatMessages] = useState([
@@ -216,14 +217,81 @@ const VendorDashboardPage: React.FC = () => {
 
       case 'orders':
         return (
-          <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-slate-900">Order History</h2>
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center">
-               <div className="inline-flex items-center justify-center w-16 h-16 bg-slate-100 rounded-full mb-4">
-                 <ShoppingBag className="w-8 h-8 text-slate-400" />
-               </div>
-               <p className="text-slate-500">Full order history functionality coming soon...</p>
-               <button onClick={() => setActiveTab('overview')} className="mt-4 text-blue-600 font-bold hover:underline">Go back to Overview</button>
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <h2 className="text-2xl font-bold text-slate-900">Order History</h2>
+              <div className="flex gap-2">
+                <select
+                  className="px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  value={orderFilter}
+                  onChange={(e) => setOrderFilter(e.target.value)}
+                >
+                  <option value="all">All Orders</option>
+                  <option value="processing">Processing</option>
+                  <option value="shipped">Shipped</option>
+                  <option value="delivered">Delivered</option>
+                </select>
+                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold shadow hover:bg-blue-700 transition-colors">
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                    <tr>
+                      <th className="p-4 font-semibold">Order ID</th>
+                      <th className="p-4 font-semibold">Product</th>
+                      <th className="p-4 font-semibold">Customer</th>
+                      <th className="p-4 font-semibold">Date</th>
+                      <th className="p-4 font-semibold">Status</th>
+                      <th className="p-4 font-semibold">Total Amount</th>
+                      <th className="p-4 font-semibold">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-sm">
+                    {[
+                      { id: '#ORD-2024-001', product: 'Premium Whiteboard Markers (Box of 50)', customer: 'Delhi Public School', date: 'Oct 15, 2023', status: 'Delivered', amount: '₹12,500' },
+                      { id: '#ORD-2024-002', product: 'A4 Copier Paper (10 Reams)', customer: 'National Academy', date: 'Oct 18, 2023', status: 'Shipped', amount: '₹8,200' },
+                      { id: '#ORD-2024-003', product: 'Student Notebooks (Set of 100)', customer: 'Little Scholars', date: 'Oct 20, 2023', status: 'Processing', amount: '₹4,500' },
+                      { id: '#ORD-2024-004', product: 'Geometry Box Sets (Pack of 30)', customer: 'St. Mary\'s High', date: 'Oct 22, 2023', status: 'Processing', amount: '₹6,000' },
+                      { id: '#ORD-2024-005', product: 'Scientific Calculators (Pack of 20)', customer: 'Delhi Public School', date: 'Oct 23, 2023', status: 'Delivered', amount: '₹9,800' },
+                      { id: '#ORD-2024-006', product: 'Chalk Boxes (Dustless, 100 Pcs)', customer: 'Green Valley School', date: 'Oct 25, 2023', status: 'Shipped', amount: '₹2,100' },
+                    ]
+                    .filter(order => orderFilter === 'all' || order.status.toLowerCase() === orderFilter)
+                    .map((order, i) => (
+                      <tr key={i} className="hover:bg-slate-50 transition-colors">
+                        <td className="p-4 font-medium text-slate-900">{order.id}</td>
+                        <td className="p-4 text-slate-700">{order.product}</td>
+                        <td className="p-4 text-slate-600">{order.customer}</td>
+                        <td className="p-4 text-slate-500">{order.date}</td>
+                        <td className="p-4">
+                          <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                            order.status === 'Delivered' ? 'bg-green-100 text-green-700' :
+                            order.status === 'Shipped' ? 'bg-blue-100 text-blue-700' :
+                            'bg-yellow-100 text-yellow-700'
+                          }`}>
+                            {order.status}
+                          </span>
+                        </td>
+                        <td className="p-4 font-bold text-slate-900">{order.amount}</td>
+                        <td className="p-4">
+                          <button className="text-blue-600 hover:text-blue-800 text-xs font-bold transition-colors">View Details</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="p-4 border-t border-slate-100 flex justify-between items-center text-sm text-slate-500">
+                <span>Showing filtered entries</span>
+                <div className="flex gap-2">
+                  <button className="px-3 py-1 border border-slate-200 rounded hover:bg-slate-50 disabled:opacity-50" disabled>Previous</button>
+                  <button className="px-3 py-1 border border-slate-200 rounded hover:bg-slate-50 disabled:opacity-50" disabled>Next</button>
+                </div>
+              </div>
             </div>
           </div>
         );
